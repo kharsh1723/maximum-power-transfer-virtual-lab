@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maximum Power Transfer — EleTech Lab Simulation</title>
+<style>
+:root{--bg:#10151a;--panel:#e8e7df;--ink:#222;--blue:#2389d7;--red:#e53935;--green:#36a95a;--black:#222;--gold:#d9b45c}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% 0,#26323b,#0e1216 70%);font-family:Arial,Helvetica,sans-serif;color:#f5f5f5}
+.wrap{max-width:1250px;margin:auto;padding:18px}
+h1{font-size:24px;margin:0 0 5px}.sub{color:#b9c2c8;margin-bottom:15px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+button{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;background:#2d3942;color:white}
+button:hover{filter:brightness(1.12)} .on{background:#2f9e55}
+.layout{display:grid;grid-template-columns:1fr 310px;gap:14px}
+.board{position:relative;aspect-ratio:16/9;background:#e8e7df;border:8px solid #292929;border-radius:10px;box-shadow:0 15px 45px #0009;overflow:hidden;color:#202020}
+.brand{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:16px;font-weight:700;color:#c51d4a}.iso{font-size:10px;color:#a04d63}
+.section{position:absolute;top:9%;bottom:7%;width:1px;background:#7776}.leftsec{left:37%}.rightsec{left:62%}
+.label{position:absolute;font-size:11px;font-weight:700}.plus{color:#111}.minus{color:#111}
+.jack{position:absolute;width:30px;height:30px;border-radius:50%;border:4px solid #777;background:#161616;box-shadow:inset 0 0 0 4px #333,0 2px 3px #0005;transform:translate(-50%,-50%);z-index:3}
+.jack.red{background:#e52f37}.jack.blue{background:#2689d3}.jack.green{background:#35a95a}.jack.black{background:#171717}
+.jack span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:8px;color:#ddd}
+.resistor{position:absolute;height:6px;background:repeating-linear-gradient(90deg,#333 0 9px,transparent 9px 13px);transform-origin:left center}.resistor:after{content:"";position:absolute;left:50%;top:-9px;width:30px;height:22px;border-top:2px solid #333;border-bottom:2px solid #333;transform:translateX(-50%)}
+.meter{position:absolute;width:150px;height:110px;background:#111;border-radius:75px 75px 16px 16px;box-shadow:inset 0 0 0 5px #333,0 5px 8px #0007;z-index:2}
+.meter .face{position:absolute;left:17px;right:17px;top:15px;height:80px;background:#f2f0e6;border-radius:70px 70px 10px 10px;border:2px solid #aaa;overflow:hidden;color:#111}
+.scale{position:absolute;left:17px;right:17px;top:26px;text-align:center;font-size:11px;font-weight:bold}.needle{position:absolute;left:50%;bottom:9px;width:2px;height:51px;background:#b52323;transform-origin:bottom center;transform:rotate(-55deg)}
+.mname{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;color:#eee}
+.knob{position:absolute;width:66px;height:66px;border-radius:50%;background:linear-gradient(145deg,#f4f4ef,#aaa);border:2px solid #777;box-shadow:inset 5px 5px 8px #fff8,inset -7px -7px 12px #5558;z-index:4}
+.knob:after{content:"";position:absolute;left:31px;top:6px;width:4px;height:22px;background:#555;border-radius:3px}
+.side{background:#171e23;border:1px solid #34434d;border-radius:10px;padding:15px}.side h2{font-size:17px;margin:0 0 12px}.readout{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card{background:#202a30;border-radius:8px;padding:10px}.card small{display:block;color:#aeb8be}.val{font-size:20px;font-weight:800;margin-top:3px}
+.slider{width:100%}.control{margin:14px 0}.hint{font-size:12px;color:#aeb8be;line-height:1.45}
+.data{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}.data td,.data th{border-bottom:1px solid #34434d;padding:6px;text-align:right}.data th:first-child,.data td:first-child{text-align:left}
+.note{margin-top:12px;padding:10px;border-left:3px solid #d9b45c;background:#20272c;font-size:12px;line-height:1.45}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.board{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Maximum Power Transfer Theorem — Virtual Lab</h1>
+<div class="sub">Replica of the EleTech training panel shown in your photos • 15 V DC source • fixed 100 Ω series resistance • variable load (VR) • 150 mA ammeter • voltmeter across the load</div>
+<div class="toolbar">
+<button id="power" class="on">⏻ Supply ON</button>
+<button id="reset">↺ Reset VR</button>
+<button id="add">＋ Add reading</button>
+<button id="clear">Clear readings</button>
+</div>
+<div class="layout">
+<div class="board" id="board">
+  <div class="section leftsec"></div><div class="section rightsec"></div>
+  <div class="label" style="left:3%;top:5%">12VDC<br>OUTPUT</div>
+  <div class="label" style="left:3%;top:48%">100Ω</div><div class="label" style="left:3%;top:67%">300Ω</div><div class="label" style="left:3%;top:86%">500Ω</div>
+  <div class="label" style="left:39%;top:42%">INPUT</div><div class="label" style="left:69%;top:72%">SET LOAD<br>RESISTANCE (VR)</div>
+  <div class="label" style="left:64%;top:28%">RL = 100Ω</div>
+  <div class="brand">EleTech <span class="iso">ISO 9001:2015</span></div>
+
+  <!-- left power/resistor bank -->
+  <div class="jack red" style="left:8%;top:13%"></div><div class="jack black" style="left:17%;top:13%"></div>
+  <div class="jack blue" style="left:8%;top:33%"></div><div class="jack blue" style="left:18%;top:33%"></div>
+  <div class="jack blue" style="left:8%;top:52%"></div><div class="jack blue" style="left:18%;top:52%"></div>
+  <div class="jack blue" style="left:8%;top:71%"></div><div class="jack blue" style="left:18%;top:71%"></div>
+  <div class="resistor" style="left:8.8%;top:33%;width:9%"></div><div class="resistor" style="left:8.8%;top:52%;width:9%"></div><div class="resistor" style="left:8.8%;top:71%;width:9%"></div>
+
+  <!-- active MPT circuit -->
+  <div class="jack red" style="left:40%;top:38%"></div><div class="jack black" style="left:40%;top:68%"></div>
+  <div class="jack blue" style="left:49%;top:38%"></div><div class="jack blue" style="left:58%;top:38%"></div>
+  <div class="resistor" style="left:50%;top:38%;width:9%"></div>
+  <div class="jack red" style="left:64%;top:38%"></div><div class="jack black" style="left:72%;top:38%"></div>
+  <div class="jack green" style="left:78%;top:38%"></div><div class="jack red" style="left:88%;top:38%"></div>
+  <div class="jack green" style="left:78%;top:53%"></div><div class="jack green" style="left:78%;top:68%"></div><div class="jack black" style="left:88%;top:68%"></div>
+  <div class="resistor" style="left:78%;top:53%;width:15%;transform:rotate(90deg);transform-origin:left center"></div>
+  <div class="meter" style="left:64%;top:5%" id="ammeter"><div class="face"><div class="scale">0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;50&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;100&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;150 mA</div><div class="needle" id="an"></div></div><div class="mname">150mADC</div></div>
+  <div class="meter" style="left:25%;top:5%" id="voltmeter"><div class="face"><div class="scale">0&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;&nbsp;12&nbsp;&nbsp;&nbsp;&nbsp;16 V</div><div class="needle" id="vn"></div></div><div class="mname">VOLTMETER</div></div>
+  <div class="knob" style="left:84%;top:52%" id="knob"></div>
+  <div class="label" style="left:73%;top:86%">VR</div>
+</div>
+
+<div class="side">
+<h2>Experiment controls</h2>
+<div class="control"><label>Variable load resistance: <b><span id="rval">100</span> Ω</b></label><input id="vr" class="slider" type="range" min="0" max="500" step="5" value="100"></div>
+<div class="readout">
+<div class="card"><small>Load current</small><div class="val"><span id="i">0</span> mA</div></div>
+<div class="card"><small>Load voltage</small><div class="val"><span id="v">0</span> V</div></div>
+<div class="card"><small>Load power</small><div class="val"><span id="p">0</span> W</div></div>
+<div class="card"><small>Max-power R</small><div class="val">100 Ω</div></div>
+</div>
+<div class="note"><b>What the simulation is doing:</b><br>
+The active path is <b>15 V DC → 100 Ω series resistance → 150 mA ammeter → variable load VR → return</b>. The voltmeter is connected across VR, matching the panel markings. Maximum load power occurs when <b>VR = 100 Ω</b>.</div>
+<table class="data"><thead><tr><th>VR (Ω)</th><th>I (mA)</th><th>VL (V)</th><th>P (W)</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="hint">Tip: move VR slowly through 0–500 Ω and record the readings. Your maximum-power reading should occur close to 100 Ω.</div>
+</div>
+</div>
+</div>
+<script>
+const Rint=100, Vs=15;
+const vr=document.querySelector('#vr'), rval=document.querySelector('#rval'), iEl=document.querySelector('#i'), vEl=document.querySelector('#v'), pEl=document.querySelector('#p');
+const an=document.querySelector('#an'), vn=document.querySelector('#vn'), knob=document.querySelector('#knob'), powerBtn=document.querySelector('#power');
+let supply=true, rows=[];
+function calc(){
+  const R=+vr.value, I=supply?Vs/(Rint+Math.max(R,0)):0, V=I*R, P=I*I*R;
+  rval.textContent=R; iEl.textContent=(I*1000).toFixed(1); vEl.textContent=V.toFixed(2); pEl.textContent=P.toFixed(3);
+  const ia=Math.min(I*1000,150), va=Math.min(V,16);
+  an.style.transform=`rotate(${-55+110*ia/150}deg)`;
+  vn.style.transform=`rotate(${-55+110*va/16}deg)`;
+  knob.style.transform=`rotate(${(R/500)*270-135}deg)`;
+}
+vr.addEventListener('input',calc);
+powerBtn.onclick=()=>{supply=!supply;powerBtn.textContent=supply?'⏻ Supply ON':'⏻ Supply OFF';powerBtn.classList.toggle('on',supply);calc()};
+document.querySelector('#reset').onclick=()=>{vr.value=100;calc()};
+document.querySelector('#add').onclick=()=>{
+ const R=+vr.value,I=supply?Vs/(Rint+R):0,V=I*R,P=I*I*R;
+ rows.push({R,I:I*1000,V,P});render();
+};
+document.querySelector('#clear').onclick=()=>{rows=[];render()};
+function render(){document.querySelector('#rows').innerHTML=rows.map(x=>`<tr><td>${x.R}</td><td>${x.I.toFixed(1)}</td><td>${x.V.toFixed(2)}</td><td>${x.P.toFixed(3)}</td></tr>`).join('')}
+calc();
+</script>
+</body></html>
